@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Midnight Focus — Phoenyx Jo Virtual Agency LLC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+  :root {
+    --bg: #0d0d10;
+    --surface: #151519;
+    --surface2: #1c1c22;
+    --surface3: #23232b;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --acc: #7f77dd;
+    --acc-soft: rgba(127,119,221,0.12);
+    --acc-mid: #a8a3e8;
+    --acc-glow: rgba(127,119,221,0.25);
+    --gold: #c89b3c;
+    --gold-soft: rgba(200,155,60,0.12);
+    --teal: #2aad82;
+    --teal-soft: rgba(42,173,130,0.12);
+    --red: #e05555;
+    --red-soft: rgba(224,85,85,0.12);
+    --t1: #f0eff8;
+    --t2: rgba(240,239,248,0.5);
+    --t3: rgba(240,239,248,0.28);
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--t1); font-family: 'DM Sans', sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }
+
+  body { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 2rem 1rem 3rem; }
+  #app { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+
+  .brand { text-align: center; padding-top: 0.5rem; }
+  .brand-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 500; color: var(--acc-mid); letter-spacing: 0.1em; }
+  .brand-sub { font-size: 11px; color: var(--t3); margin-top: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  .notion-bar { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--t2); background: var(--surface); border: 0.5px solid var(--border); border-radius: 20px; padding: 5px 12px; }
+  .ns-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); flex-shrink: 0; }
+  .ns-dot.err { background: var(--red); }
+  .ns-dot.syncing { background: var(--gold); animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11px; color: var(--t3); letter-spacing: 0.04em; text-transform: uppercase; }
+  .field input, .field select, .field textarea {
+    background: var(--surface); border: 0.5px solid var(--border2); border-radius: var(--radius);
+    color: var(--t1); padding: 0 12px; font-size: 13px; font-family: 'DM Sans', sans-serif;
+    height: 38px; outline: none; width: 100%; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-glow);
+  }
+  .field textarea { height: 62px; padding: 10px 12px; resize: none; line-height: 1.5; }
+  .field select option { background: #1c1c22; }
+  .field input::placeholder, .field textarea::placeholder { color: var(--t3); }
+
+  .mode-row { display: flex; gap: 6px; width: 100%; background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 4px; }
+  .mode-btn { flex: 1; font-size: 11px; font-family: 'DM Sans', sans-serif; padding: 6px 4px; border-radius: 7px; border: none; background: transparent; color: var(--t2); cursor: pointer; transition: all 0.15s; letter-spacing: 0.02em; }
+  .mode-btn.active { background: var(--surface3); color: var(--acc-mid); font-weight: 500; border: 0.5px solid var(--border2); }
+
+  .clock-outer { position: relative; width: 200px; height: 200px; }
+  .clock-outer svg { width: 200px; height: 200px; }
+  .clock-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .time-disp { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 500; color: var(--t1); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: 0.02em; }
+  .phase-lbl { font-size: 10px; color: var(--t3); letter-spacing: 0.1em; text-transform: uppercase; }
+  .agent-pill { font-size: 11px; color: var(--acc-mid); background: var(--acc-soft); padding: 3px 10px; border-radius: 20px; margin-top: 2px; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0.5px solid rgba(127,119,221,0.2); }
+
+  .controls { display: flex; gap: 10px; align-items: center; }
+  .btn-primary { height: 42px; padding: 0 28px; border-radius: var(--radius); border: 0.5px solid var(--acc); background: var(--acc-soft); color: var(--acc-mid); font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.15s; letter-spacing: 0.02em; }
+  .btn-primary:hover { background: rgba(127,119,221,0.2); box-shadow: 0 0 0 3px var(--acc-glow); }
+  .btn-circle { width: 42px; height: 42px; border-radius: 50%; border: 0.5px solid var(--border2); background: var(--surface); color: var(--t2); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .btn-circle:hover { background: var(--surface2); color: var(--t1); }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+  .stat { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 8px; text-align: center; }
+  .stat-v { font-size: 20px; font-weight: 500; color: var(--t1); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-l { font-size: 10px; color: var(--t3); margin-top: 3px; letter-spacing: 0.03em; }
+
+  .log-wrap { width: 100%; }
+  .log-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+  .log-top span { font-size: 11px; color: var(--t3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .csv-btn { font-size: 11px; color: var(--acc-mid); background: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; padding: 2px 6px; border-radius: 6px; transition: background 0.15s; }
+  .csv-btn:hover { background: var(--acc-soft); }
+
+  .log-list { display: flex; flex-direction: column; gap: 6px; }
+  .log-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+  .lc-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+  .lc-agent { font-weight: 500; color: var(--acc-mid); font-size: 12px; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lc-client { font-size: 11px; color: var(--gold); background: var(--gold-soft); padding: 2px 7px; border-radius: 20px; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0.5px solid rgba(200,155,60,0.2); }
+  .lc-tier { font-size: 11px; color: var(--teal); background: var(--teal-soft); padding: 2px 7px; border-radius: 20px; white-space: nowrap; border: 0.5px solid rgba(42,173,130,0.2); }
+  .lc-dur { font-size: 12px; font-weight: 500; color: var(--t1); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .lc-billed { font-size: 10px; padding: 2px 7px; border-radius: 20px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .lc-billed.unbilled { background: var(--red-soft); color: var(--red); border: 0.5px solid rgba(224,85,85,0.2); }
+  .lc-billed.billed { background: var(--teal-soft); color: var(--teal); border: 0.5px solid rgba(42,173,130,0.2); }
+  .lc-task { font-size: 12px; color: var(--t1); }
+  .lc-notes { font-size: 11px; color: var(--t2); margin-top: 3px; font-style: italic; }
+  .lc-footer { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
+  .lc-time { font-size: 10px; color: var(--t3); }
+  .notion-tag { font-size: 10px; padding: 2px 7px; border-radius: 20px; white-space: nowrap; }
+  .notion-tag.syncing { background: var(--gold-soft); color: var(--gold); border: 0.5px solid rgba(200,155,60,0.2); }
+  .notion-tag.synced { background: var(--teal-soft); color: var(--teal); border: 0.5px solid rgba(42,173,130,0.2); cursor: pointer; }
+  .notion-tag.failed { background: var(--red-soft); color: var(--red); border: 0.5px solid rgba(224,85,85,0.2); cursor: pointer; }
+  .empty { font-size: 12px; color: var(--t3); text-align: center; padding: 18px; background: var(--surface); border-radius: var(--radius); border: 0.5px solid var(--border); }
+
+  .divider { width: 100%; height: 0.5px; background: var(--border); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="brand">
+    <div class="brand-title">Midnight Focus</div>
+    <div class="brand-sub">Phoenyx Jo Virtual Agency LLC</div>
+  </div>
+
+  <div class="notion-bar">
+    <div class="ns-dot" id="nsDot"></div>
+    <span id="nsText">Connected — Time sheet ready</span>
+  </div>
+
+  <div class="fields-grid">
+    <div class="field">
+      <label>Agent name</label>
+      <input type="text" id="agentName" placeholder="Your name..."/>
+    </div>
+    <div class="field">
+      <label>Client</label>
+      <input type="text" id="clientName" placeholder="Client name..."/>
+    </div>
+    <div class="field">
+      <label>Service tier</label>
+      <select id="tierSel">
+        <option value="">Select tier...</option>
+        <option>The Welcome Desk</option>
+        <option>The Front Desk</option>
+        <option>The Command Center</option>
+        <option>Overage Block</option>
+        <option>Admin / Internal</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Hourly rate ($)</label>
+      <input type="number" id="rateIn" placeholder="0.00" min="0" step="0.01"/>
+    </div>
+    <div class="field full">
+      <label>Task</label>
+      <input type="text" id="taskIn" placeholder="What are you working on?"/>
+    </div>
+    <div class="field full">
+      <label>Session notes</label>
+      <textarea id="notesIn" placeholder="Any notes for this session..."></textarea>
+    </div>
+  </div>
+
+  <div class="mode-row" id="modeRow">
+    <button class="mode-btn active" data-mins="25" data-phase="Focus">25 min focus</button>
+    <button class="mode-btn" data-mins="15" data-phase="Deep work">15 min sprint</button>
+    <button class="mode-btn" data-mins="50" data-phase="Focus">50 min deep</button>
+    <button class="mode-btn" data-mins="5" data-phase="Break">5 min break</button>
+  </div>
+
+  <div class="clock-outer">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5"/>
+      <circle id="ring" cx="100" cy="100" r="88" fill="none" stroke="#7f77dd" stroke-width="5"
+        stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="0"
+        transform="rotate(-90 100 100)"/>
+    </svg>
+    <div class="clock-center">
+      <div class="time-disp" id="timeDsp">25:00</div>
+      <div class="phase-lbl" id="phaseLbl">Focus</div>
+      <div class="agent-pill" id="agentPill" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-circle" id="btnReset" aria-label="Reset"><i class="ti ti-refresh"></i></button>
+    <button class="btn-primary" id="btnStart">
+      <i class="ti ti-player-play" id="btnIco"></i>
+      <span id="btnTxt">Start</span>
+    </button>
+    <button class="btn-circle" id="btnLog" aria-label="Log now"><i class="ti ti-plus"></i></button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-v" id="stS">0</div><div class="stat-l">Sessions</div></div>
+    <div class="stat"><div class="stat-v" id="stM">0</div><div class="stat-l">Mins</div></div>
+    <div class="stat"><div class="stat-v" id="stB">0</div><div class="stat-l">Breaks</div></div>
+    <div class="stat"><div class="stat-v" id="stE">$0</div><div class="stat-l">Earned</div></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="log-wrap">
+    <div class="log-top">
+      <span>Session log</span>
+      <button class="csv-btn" id="btnCSV">Export CSV</button>
+    </div>
+    <div class="log-list" id="logList">
+      <div class="empty">No sessions yet — start the timer to begin tracking.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DB_ID = '56c5e84d6e8f832482db01922618831a';
+const CIRC = 2 * Math.PI * 88;
+let totalSecs=25*60, rem=25*60, running=false, iv=null, phase='Focus', t0=null, sessions=[];
+
+const ring=document.getElementById('ring');
+const timeDsp=document.getElementById('timeDsp');
+const phaseLbl=document.getElementById('phaseLbl');
+const agentPill=document.getElementById('agentPill');
+const btnIco=document.getElementById('btnIco');
+const btnTxt=document.getElementById('btnTxt');
+const logList=document.getElementById('logList');
+const nsDot=document.getElementById('nsDot');
+const nsText=document.getElementById('nsText');
+
+ring.style.strokeDasharray=CIRC;
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const fmtT=d=>d?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+const fmtD=d=>d?d.toISOString().slice(0,10):'';
+const toISO=d=>d?d.toISOString().replace(/\.\d{3}Z$/,'Z'):null;
+
+function setStatus(state,msg){
+  nsDot.className='ns-dot'+(state==='err'?' err':state==='syncing'?' syncing':'');
+  nsText.textContent=msg;
+}
+
+function updateDisp(){
+  const m=Math.floor(rem/60),s=rem%60;
+  timeDsp.textContent=pad(m)+':'+pad(s);
+  ring.style.strokeDashoffset=CIRC*(rem/totalSecs);
+  ring.style.stroke=phase==='Break'?'#2aad82':'#7f77dd';
+  const a=$('agentName').value.trim();
+  if(a){agentPill.textContent=a;agentPill.style.display='block';}
+  else agentPill.style.display='none';
+}
+
+function updateStats(){
+  const focus=sessions.filter(s=>s.phase!=='Break');
+  document.getElementById('stS').textContent=focus.length;
+  document.getElementById('stM').textContent=Math.round(focus.reduce((a,b)=>a+b.dur,0)/60);
+  document.getElementById('stB').textContent=sessions.filter(s=>s.phase==='Break').length;
+  const rate=parseFloat($('rateIn').value)||0;
+  const earned=(rate*focus.reduce((a,b)=>a+b.dur,0)/3600).toFixed(2);
+  document.getElementById('stE').textContent='$'+earned;
+}
+
+async function pushNotion(entry,idx){
+  const name=[entry.agent||'Agent',entry.client?'— '+entry.client:'',entry.task?'| '+entry.task:''].filter(Boolean).join(' ');
+  const billedVal=entry.billed?'        Billed\u{1F7E2}   ':'           Unbilled\u{1F534}            ';
+  const payload={
+    parent:{database_id:DB_ID},
+    properties:{
+      'Name':{title:[{text:{content:name}}]},
+      'Start date ':{date:{start:toISO(entry.start)}},
+      'End Date':{date:{start:toISO(entry.end)}},
+      'Hourly Rate':{number:entry.rate||0},
+      'billed ?':{select:{name:billedVal}}
+    }
+  };
+  if(entry.notes||entry.tier){
+    const note=[entry.tier?'Tier: '+entry.tier:'',entry.notes].filter(Boolean).join('\n');
+    payload.children=[{object:'block',type:'paragraph',paragraph:{rich_text:[{type:'text',text:{content:note}}]}}];
+  }
+  const pill=document.querySelector(`[data-ni="${idx}"]`);
+  if(pill){pill.className='notion-tag syncing';pill.textContent='Syncing...';}
+  setStatus('syncing','Pushing to Notion...');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        mcp_servers:[{type:'url',url:'https://mcp.notion.com/mcp',name:'notion'}],
+        system:'You are a Notion API assistant. Create a Notion page using the exact JSON payload provided via the Notion MCP create_page tool. Respond only with: SUCCESS:<notion_page_url> or ERROR:<reason>',
+        messages:[{role:'user',content:'Create this Notion page: '+JSON.stringify(payload)}]
+      })
+    });
+    const data=await res.json();
+    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    if(text.includes('SUCCESS:')){
+      const url=text.split('SUCCESS:')[1].trim().split(/\s/)[0];
+      sessions[idx].notionUrl=url; sessions[idx].synced=true;
+      if(pill){
+        pill.className='notion-tag synced';pill.textContent='In Notion';
+        pill.onclick=()=>window.open(url,'_blank');
+      }
+      setStatus('ok','Connected — Time sheet ready');
+    } else throw new Error(text||'Unknown error');
+  } catch(e){
+    sessions[idx].err=e.message;
+    if(pill){pill.className='notion-tag failed';pill.textContent='Retry';pill.onclick=()=>pushNotion(sessions[idx],idx);}
+    setStatus('err','Sync failed — click Retry');
+  }
+}
+
+function addLog(agent,client,tier,task,notes,rate,dur,ph,start,end){
+  const entry={agent,client,tier,task,notes,rate,dur,phase:ph,start,end,billed:false,synced:false};
+  const idx=sessions.length; sessions.push(entry);
+  if(logList.querySelector('.empty'))logList.innerHTML='';
+  const mins=Math.round(dur/60);
+  const earned=rate?'$'+(rate*dur/3600).toFixed(2):'';
+  const el=document.createElement('div'); el.className='log-card';
+  el.innerHTML=`
+    <div class="lc-top">
+      <span class="lc-agent">${agent||'Agent'}</span>
+      ${client?`<span class="lc-client">${client}</span>`:''}
+      ${tier?`<span class="lc-tier">${tier}</span>`:''}
+      <span class="lc-dur">${mins}m${earned?' · '+earned:''}</span>
+      <span class="lc-billed unbilled" data-bidx="${idx}" onclick="flipBilled(this,${idx})">Unbilled</span>
+    </div>
+    <div class="lc-task">${task||'(no task)'}</div>
+    ${notes?`<div class="lc-notes">${notes}</div>`:''}
+    <div class="lc-footer">
+      <span class="lc-time">${fmtT(start)} – ${fmtT(end)} · ${ph}</span>
+      <span class="notion-tag syncing" data-ni="${idx}">Syncing...</span>
+    </div>
+  `;
+  logList.insertBefore(el,logList.firstChild);
+  updateStats();
+  if(ph!=='Break') pushNotion(entry,idx);
+}
+
+window.flipBilled=function(el,idx){
+  sessions[idx].billed=!sessions[idx].billed;
+  el.textContent=sessions[idx].billed?'Billed':'Unbilled';
+  el.className='lc-billed '+(sessions[idx].billed?'billed':'unbilled');
+  if(sessions[idx].synced&&sessions[idx].notionUrl){
+    const bv=sessions[idx].billed?'        Billed\u{1F7E2}   ':'           Unbilled\u{1F534}            ';
+    setStatus('syncing','Updating Notion...');
+    fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:500,
+        mcp_servers:[{type:'url',url:'https://mcp.notion.com/mcp',name:'notion'}],
+        system:'Update the Notion page property via MCP. Respond only: SUCCESS or ERROR:<reason>',
+        messages:[{role:'user',content:`Update page ${sessions[idx].notionUrl} — set "billed ?" to "${bv}"`}]
+      })
+    }).then(r=>r.json()).then(d=>{
+      const t=(d.content||[]).map(b=>b.text||'').join('');
+      setStatus(t.includes('SUCCESS')?'ok':'err',t.includes('SUCCESS')?'Connected — Time sheet ready':'Update failed');
+    }).catch(()=>setStatus('err','Update failed'));
+  }
+};
+
+function tick(){
+  if(rem<=0){
+    clearInterval(iv);running=false;
+    btnIco.className='ti ti-player-play';btnTxt.textContent='Start';
+    addLog($('agentName').value.trim(),$('clientName').value.trim(),$('tierSel').value,$('taskIn').value.trim(),$('notesIn').value.trim(),parseFloat($('rateIn').value)||0,totalSecs,phase,t0,new Date());
+    t0=null;rem=0;updateDisp();return;
+  }
+  rem--;updateDisp();
+}
+
+$('btnStart').addEventListener('click',()=>{
+  if(!running){running=true;t0=t0||new Date();iv=setInterval(tick,1000);btnIco.className='ti ti-player-pause';btnTxt.textContent='Pause';}
+  else{clearInterval(iv);running=false;btnIco.className='ti ti-player-play';btnTxt.textContent='Resume';}
+});
+
+$('btnReset').addEventListener('click',()=>{
+  clearInterval(iv);running=false;rem=totalSecs;t0=null;
+  btnIco.className='ti ti-player-play';btnTxt.textContent='Start';updateDisp();
+});
+
+$('btnLog').addEventListener('click',()=>{
+  const elapsed=totalSecs-rem;
+  if(elapsed<5){alert('Start the timer first.');return;}
+  clearInterval(iv);running=false;
+  btnIco.className='ti ti-player-play';btnTxt.textContent='Start';
+  addLog($('agentName').value.trim(),$('clientName').value.trim(),$('tierSel').value,$('taskIn').value.trim(),$('notesIn').value.trim(),parseFloat($('rateIn').value)||0,elapsed,phase,t0||new Date(),new Date());
+  t0=null;rem=totalSecs;updateDisp();
+});
+
+$('modeRow').addEventListener('click',e=>{
+  const b=e.target.closest('.mode-btn');if(!b)return;
+  if(running){clearInterval(iv);running=false;t0=null;}
+  document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  totalSecs=parseInt(b.dataset.mins)*60;phase=b.dataset.phase;
+  rem=totalSecs;phaseLbl.textContent=phase;
+  btnIco.className='ti ti-player-play';btnTxt.textContent='Start';updateDisp();
+});
+
+$('btnCSV').addEventListener('click',()=>{
+  if(!sessions.length){alert('No sessions to export.');return;}
+  const hdr='Agent,Client,Tier,Task,Notes,Start Date,Start Time,End Date,End Time,Duration (mins),Hourly Rate,Total Amount,Billed,Notion URL\n';
+  const rows=sessions.map(s=>{
+    const m=Math.round(s.dur/60),amt=s.rate?(s.rate*s.dur/3600).toFixed(2):'0.00';
+    return `"${s.agent||''}","${s.client||''}","${s.tier||''}","${s.task||''}","${s.notes||''}","${fmtD(s.start)}","${fmtT(s.start)}","${fmtD(s.end)}","${fmtT(s.end)}","${m}","${s.rate||''}","${amt}","${s.billed?'Billed':'Unbilled'}","${s.notionUrl||''}"`;
+  }).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([hdr+rows],{type:'text/csv'}));
+  a.download='phoenyx-jo-time-log.csv';a.click();
+});
+
+$('agentName').addEventListener('input',updateDisp);
+updateDisp();
+</script>
+</body>
+</html>
